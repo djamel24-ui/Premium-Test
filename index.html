@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LinguistAI Placement Test</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    
+    <!-- Babel -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        .animate-fade-in { animation: fadeIn 0.5s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .cursor-wait { cursor: wait; }
+        .cursor-not-allowed { cursor: not-allowed; }
+    </style>
+<script type="importmap">
+{
+  "imports": {
+    "react": "https://aistudiocdn.com/react@^19.2.0",
+    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/",
+    "react/": "https://aistudiocdn.com/react@^19.2.0/",
+    "@heroicons/react/": "https://aistudiocdn.com/@heroicons/react@^2.2.0/",
+    "recharts": "https://aistudiocdn.com/recharts@^3.4.1"
+  }
+}
+</script>
+</head>
+<body class="bg-slate-50 text-slate-900">
+    <div id="root"></div>
+
+    <script type="text/babel" data-presets="typescript,react">
+        const { useState, useEffect, useCallback, useRef } = React;
+
+        // =================================================================
+        // 1. ICONS
+        // =================================================================
+        const SpeakerIcon = ({ className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className={className}>
+                <path d="M13.5 4.06c0-1.336-1.616-2.005-2.56-1.06l-4.5 4.5H4.508c-1.141 0-2.318.664-2.66 1.805l-1.067 3.558a.5.5 0 00.482.637h.533c0 .913.748 1.653 1.692 1.653h.66c.944 0 1.692-.74 1.692-1.653h2.978c1.337 0 2.006-1.616 1.06-2.56l-2.25-2.25H13.5V4.06zM11.25 11.25c.621 0 1.125-.504 1.125-1.125V6.375c0-.621-.504-1.125-1.125-1.125H9.375c-.621 0-1.125.504-1.125 1.125v3.75c0 .621.504 1.125 1.125 1.125h1.875z" />
+                <path d="M19.125 12a.75.75 0 100-1.5.75.75 0 000 1.5z" />
+            </svg>
+        );
+        const PlayIcon = ({ className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className={className}>
+                <path fillRule="evenodd" d="M4.5 5.653c0-1.426 1.529-2.33 2.779-1.643l11.54 6.348c1.295.712 1.295 2.573 0 3.285L7.28 19.991c-1.25.687-2.779-.217-2.779-1.643V5.653z" clipRule="evenodd" />
+            </svg>
+        );
+        const LockClosedIcon = ({ className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className={className}>
+                <path fillRule="evenodd" d="M12 1.5a5.25 5.25 0 00-5.25 5.25v3a3 3 0 00-3 3v6.75a3 3 0 003 3h10.5a3 3 0 003-3v-6.75a3 3 0 00-3-3v-3c0-2.9-2.35-5.25-5.25-5.25zm3.75 8.25v-3a3.75 3.75 0 10-7.5 0v3h7.5z" clipRule="evenodd" />
+            </svg>
+        );
+        const ClockIcon = ({ className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className={className}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+        );
+        const AcademicCapIcon = ({ className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className={className}>
+                <path d="M11.7 2.805a.75.75 0 01.6 0A60.65 60.65 0 0122.83 8.72a.75.75 0 01-.231 1.337 49.949 49.949 0 00-9.902 3.912l-.003.002-.34.18a.75.75 0 01-.707 0A50.009 50.009 0 007.5 12.174v-.224c0-.131.067-.248.182-.311a49.853 49.853 0 00-9.902-3.912a.75.75 0 01-.231-1.337A60.653 60.653 0 0111.7 2.805z" />
+                <path d="M13.06 15.473a48.45 48.45 0 017.666-3.282c.134 1.414.22 2.843.255 4.285a.75.75 0 01-.46.71 47.878 47.878 0 00-5.8 2.812.75.75 0 01-.994 0 48.625 48.625 0 00-5.818-2.811.75.75 0 01-.46-.71c.036-1.442.122-2.87.255-4.286A48.4 48.4 0 0113.06 15.473z" />
+                <path d="M4.75 17.5l.027-.005a.75.75 0 01.772 1.068 44.185 44.185 0 00-2.828 3.832a.75.75 0 01-1.06-1.06 45.615 45.615 0 012.748-3.696.75.75 0 01.341-.139z" />
+            </svg>
+        );
+
+        // =================================================================
+        // 2. DATA: QUESTION BANK (50 Listening Questions)
+        // =================================================================
+        const QUESTION_BANK = [
+            // --- BATCH 1 ---
+            {
+                "id": 3001,
+                "skill": "listening",
+                "preview_text": "You will hear two friends discussing their weekend plans.",
+                "context_audio": "Listen to the situation. Two friends are deciding what to do this weekend.",
+                "dialogue_audio": "Anna: I thought we could go hiking on Saturday. Mark: I checked the weather. It’s going to rain all day. Anna: Oh no… so what should we do? Mark: Maybe we can watch a movie instead. Anna: Yes, that sounds good.",
+                "question_text": "What do they decide to do?",
+                "options": ["Go hiking", "Watch a movie", "Visit friends", "Go shopping"],
+                "answer": "Watch a movie"
+            },
+            {
+                "id": 3002,
+                "skill": "listening",
+                "preview_text": "You will hear a student talking to a librarian.",
+                "context_audio": "Listen to a conversation between a student and a librarian about borrowing a book.",
+                "dialogue_audio": "Student: Hi, I need the marketing textbook for my assignment. Librarian: The latest edition is already borrowed, but we have last year’s version. Student: Is it very different? Librarian: Not really, just a few updated chapters. Student: Okay, I’ll take the older one then.",
+                "question_text": "Which book will the student borrow?",
+                "options": ["The latest edition", "The older edition", "A different textbook", "He doesn't borrow any book"],
+                "answer": "The older edition"
+            },
+            {
+                "id": 3003,
+                "skill": "listening",
+                "preview_text": "You will hear two colleagues talking about a work project.",
+                "context_audio": "Listen to a conversation in an office.",
+                "dialogue_audio": "Sarah: Did you finish the report for the client? Tom: Not yet. I’m still waiting for the sales figures from Finance. Sarah: They said they’d send them yesterday. Tom: I know… I’ll call them again after lunch.",
+                "question_text": "Why hasn't Tom finished the report?",
+                "options": ["He forgot about it", "He lost the file", "He is waiting for sales figures", "He has too many tasks"],
+                "answer": "He is waiting for sales figures"
+            },
+            {
+                "id": 3004,
+                "skill": "listening",
+                "preview_text": "You will hear a man asking for directions.",
+                "context_audio": "Listen to a short conversation on the street.",
+                "dialogue_audio": "Man: Excuse me, how do I get to the train station? Woman: Go straight, then turn left at the traffic light. It’s about five minutes from there. Man: Great, thank you so much.",
+                "question_text": "Where should the man turn?",
+                "options": ["Right at the traffic light", "Left at the traffic light", "Right after the supermarket", "Left after the park"],
+                "answer": "Left at the traffic light"
+            },
+            {
+                "id": 3005,
+                "skill": "listening",
+                "preview_text": "You will hear two friends talking about a concert.",
+                "context_audio": "Listen to a conversation about weekend plans.",
+                "dialogue_audio": "Mia: Are you going to the concert this Friday? Jake: I wanted to, but the tickets are sold out. Mia: Really? I bought mine online two days ago. Jake: Lucky you! I guess I’ll go next time.",
+                "question_text": "Why can't Jake go to the concert?",
+                "options": ["He forgot the date", "He is busy", "Tickets are sold out", "He doesn't like concerts"],
+                "answer": "Tickets are sold out"
+            },
+            {
+                "id": 3006,
+                "skill": "listening",
+                "preview_text": "You will hear two colleagues discussing a meeting.",
+                "context_audio": "Listen to a conversation in an office.",
+                "dialogue_audio": "John: The meeting has been moved to Thursday morning. Emma: Again? That’s the third time this week. John: Yeah, the manager wants everyone there this time. Emma: Alright… I’ll change my schedule then.",
+                "question_text": "When will the meeting take place?",
+                "options": ["Monday morning", "Thursday morning", "Wednesday afternoon", "Friday afternoon"],
+                "answer": "Thursday morning"
+            },
+            {
+                "id": 3007,
+                "skill": "listening",
+                "preview_text": "You will hear a customer asking about opening hours.",
+                "context_audio": "Listen to a short conversation in a shop.",
+                "dialogue_audio": "Customer: What time do you close today? Staff: At 6 pm, but tomorrow we close at 8. Customer: Great, thanks!",
+                "question_text": "What time does the shop close today?",
+                "options": ["5 pm", "6 pm", "7 pm", "8 pm"],
+                "answer": "6 pm"
+            },
+            {
+                "id": 3008,
+                "skill": "listening",
+                "preview_text": "You will hear two friends talking about exercise.",
+                "context_audio": "Listen to a conversation after work.",
+                "dialogue_audio": "Alex: Are you going to the gym tonight? Nina: Not today. I hurt my shoulder yesterday. Alex: Oh no, take a break then. Nina: Yes, I will.",
+                "question_text": "Why is Nina not going to the gym?",
+                "options": ["She is tired", "She has work", "She hurt her shoulder", "She forgot her gym bag"],
+                "answer": "She hurt her shoulder"
+            },
+            {
+                "id": 3009,
+                "skill": "listening",
+                "preview_text": "You will hear a man talking about travel plans.",
+                "context_audio": "Listen to a short monologue.",
+                "dialogue_audio": "Man: I was planning to fly to Singapore tomorrow, but my flight got cancelled. The airline offered me a seat on Thursday instead. It’s not ideal, but at least I don’t have to pay extra.",
+                "question_text": "When will the man travel?",
+                "options": ["Tomorrow", "Today", "Thursday", "Next week"],
+                "answer": "Thursday"
+            },
+            {
+                "id": 3010,
+                "skill": "listening",
+                "preview_text": "You will hear two students talking about homework.",
+                "context_audio": "Listen to a short conversation.",
+                "dialogue_audio": "Student A: Did you finish the science homework? Student B: Not yet. It’s harder than I expected. Student A: Same here… I might ask the teacher for help tomorrow.",
+                "question_text": "What do the students say about the homework?",
+                "options": ["It is easy", "It is confusing", "It is boring", "It is cancelled"],
+                "answer": "It is confusing"
+            },
+            // --- BATCH 2 ---
+            {
+                "id": 3011,
+                "skill": "listening",
+                "preview_text": "You will hear a woman asking about train tickets.",
+                "context_audio": "Listen to a conversation at a ticket counter.",
+                "dialogue_audio": "Woman: Hi, how much is a return ticket to Penang? Staff: A return ticket is 45 ringgit. Woman: And a one-way ticket? Staff: That's 28 ringgit. Woman: I'll take the return ticket then.",
+                "question_text": "How much does the woman pay?",
+                "options": ["28 ringgit", "35 ringgit", "45 ringgit", "50 ringgit"],
+                "answer": "45 ringgit"
+            },
+            {
+                "id": 3012,
+                "skill": "listening",
+                "preview_text": "You will hear two friends talking about a new restaurant.",
+                "context_audio": "Listen to a conversation about food.",
+                "dialogue_audio": "Lina: Did you try the new Thai restaurant? Adam: Yes, I went last night. Lina: How was it? Adam: The food was great, but the service was a bit slow. Lina: Hmm, I still want to try it.",
+                "question_text": "What does Adam say about the restaurant?",
+                "options": ["Good food, slow service", "Bad food, good service", "Too expensive", "Too noisy"],
+                "answer": "Good food, slow service"
+            },
+            {
+                "id": 3013,
+                "skill": "listening",
+                "preview_text": "You will hear colleagues discussing a deadline.",
+                "context_audio": "Listen to a workplace conversation.",
+                "dialogue_audio": "Manager: We need the report completed by Friday. Alex: Friday? I thought the deadline was next Wednesday. Manager: It was changed this morning. Check your email. Alex: Oh, I must have missed it.",
+                "question_text": "When is the new deadline?",
+                "options": ["Wednesday", "Thursday", "Friday", "Saturday"],
+                "answer": "Friday"
+            },
+            {
+                "id": 3014,
+                "skill": "listening",
+                "preview_text": "You will hear a woman booking a haircut appointment.",
+                "context_audio": "Listen to a conversation in a hair salon.",
+                "dialogue_audio": "Customer: Do you have any available time this afternoon? Stylist: Yes, we have a slot at 3 pm. Customer: Perfect, I’ll take it. Stylist: Great, see you at 3.",
+                "question_text": "What time is the woman's appointment?",
+                "options": ["1 pm", "2 pm", "3 pm", "4 pm"],
+                "answer": "3 pm"
+            },
+            {
+                "id": 3015,
+                "skill": "listening",
+                "preview_text": "You will hear two friends discussing holiday plans.",
+                "context_audio": "Listen to a short conversation.",
+                "dialogue_audio": "Ben: I’m thinking of travelling to Japan in December. Maya: December? Isn’t that the busiest season? Ben: Yes, but it's the only time I can take leave. Maya: I understand. Just make sure to book your hotel early.",
+                "question_text": "Why is Ben travelling in December?",
+                "options": ["It is cheaper", "It is the only time he can take leave", "He prefers winter", "He got a discount"],
+                "answer": "It is the only time he can take leave"
+            },
+            {
+                "id": 3016,
+                "skill": "listening",
+                "preview_text": "You will hear two coworkers talking about a presentation.",
+                "context_audio": "Listen to an office conversation.",
+                "dialogue_audio": "Emily: How did the presentation go? Ryan: Pretty well, but I think the slides were too long. Emily: Really? I thought they were clear. Ryan: Clear yes, but too much text. Next time I’ll simplify them.",
+                "question_text": "What problem does Ryan mention?",
+                "options": ["Bad audio", "Too much text", "Confusing visuals", "Technical issues"],
+                "answer": "Too much text"
+            },
+            {
+                "id": 3017,
+                "skill": "listening",
+                "preview_text": "You will hear a student asking about a class schedule.",
+                "context_audio": "Listen to a conversation in a college.",
+                "dialogue_audio": "Student: What time does the maths class start? Teacher: It starts at 9 am every Tuesday. Student: And Thursday? Teacher: On Thursday, it starts at 10.",
+                "question_text": "When does the class start on Thursday?",
+                "options": ["8 am", "9 am", "10 am", "11 am"],
+                "answer": "10 am"
+            },
+            {
+                "id": 3018,
+                "skill": "listening",
+                "preview_text": "You will hear two friends talking about exercise.",
+                "context_audio": "Listen to the conversation.",
+                "dialogue_audio": "Sam: Did you go jogging this morning? Claire: No, I overslept. Sam: Again? Claire: I know… I need to sleep earlier.",
+                "question_text": "Why didn’t Claire go jogging?",
+                "options": ["She was sick", "She overslept", "She forgot", "It was raining"],
+                "answer": "She overslept"
+            },
+            {
+                "id": 3019,
+                "skill": "listening",
+                "preview_text": "You will hear a manager giving instructions.",
+                "context_audio": "Listen to a short workplace announcement.",
+                "dialogue_audio": "Manager: Please remember that the meeting room will be closed for maintenance this afternoon. If you need a place to work, use the small conference room on Level 3 instead.",
+                "question_text": "Which room is available this afternoon?",
+                "options": ["Main meeting room", "Level 3 conference room", "Pantry", "Reception desk"],
+                "answer": "Level 3 conference room"
+            },
+            {
+                "id": 3020,
+                "skill": "listening",
+                "preview_text": "You will hear a customer asking about delivery.",
+                "context_audio": "Listen to a conversation in a store.",
+                "dialogue_audio": "Customer: When will my order be delivered? Staff: It should arrive tomorrow morning. Customer: Great, I’ll make sure someone is at home. Staff: Perfect.",
+                "question_text": "When will the order arrive?",
+                "options": ["Today afternoon", "Tomorrow morning", "Tomorrow evening", "Next week"],
+                "answer": "Tomorrow morning"
+            },
+            // --- BATCH 3 ---
+            {
+                "id": 3021,
+                "skill": "listening",
+                "preview_text": "You will hear two friends discussing travel plans.",
+                "context_audio": "Listen to a conversation about a weekend trip.",
+                "dialogue_audio": "Nora: Are you still going to Malacca this weekend? Sam: I want to, but my car is at the workshop. Nora: Oh no, what happened? Sam: Nothing serious—just the brake pads. They’ll fix it on Monday.",
+                "question_text": "Why can't Sam travel this weekend?",
+                "options": ["He has no money", "He is working", "His car is being repaired", "He changed his mind"],
+                "answer": "His car is being repaired"
+            },
+            {
+                "id": 3022,
+                "skill": "listening",
+                "preview_text": "You will hear a man asking about gym membership.",
+                "context_audio": "Listen to a conversation at a gym reception.",
+                "dialogue_audio": "Man: How much is the monthly membership? Staff: It's 120 ringgit, but if you sign up for three months, you get a 10 percent discount. Man: Hmm, let me think. I might take the three-month package then.",
+                "question_text": "What does the man consider buying?",
+                "options": ["One-month membership", "Three-month membership", "A personal trainer", "A day pass"],
+                "answer": "Three-month membership"
+            },
+            {
+                "id": 3023,
+                "skill": "listening",
+                "preview_text": "You will hear coworkers talking about a project delay.",
+                "context_audio": "Listen to a workplace conversation.",
+                "dialogue_audio": "Clara: Did you hear? The client wants another revision. Dan: Another one? This will delay the entire timeline. Clara: I know… The manager wants us to finish it before Thursday anyway. Dan: Then we must work faster.",
+                "question_text": "What caused the delay?",
+                "options": ["Team mistakes", "Client requested revisions", "Technical issues", "Budget problems"],
+                "answer": "Client requested revisions"
+            },
+            {
+                "id": 3024,
+                "skill": "listening",
+                "preview_text": "You will hear a woman ordering food.",
+                "context_audio": "Listen to a short conversation in a café.",
+                "dialogue_audio": "Customer: Can I have a chicken sandwich, please? Staff: Sure. Would you like it with fries? Customer: No, just the sandwich. And a lemon tea, please.",
+                "question_text": "What does the woman order?",
+                "options": ["Sandwich only", "Sandwich and fries", "Fries and tea", "Fries only"],
+                "answer": "Sandwich only"
+            },
+            {
+                "id": 3025,
+                "skill": "listening",
+                "preview_text": "You will hear two friends talking about a birthday gift.",
+                "context_audio": "Listen to the discussion.",
+                "dialogue_audio": "Lily: Have you bought a gift for Sarah yet? Josh: Not yet. I can’t decide between a book and a perfume set. Lily: She loves reading, so maybe the book? Josh: True… I'll get the book then.",
+                "question_text": "What gift does Josh finally choose?",
+                "options": ["Perfume set", "Book", "Flowers", "Gift card"],
+                "answer": "Book"
+            },
+            {
+                "id": 3026,
+                "skill": "listening",
+                "preview_text": "You will hear colleagues talking about a presentation file.",
+                "context_audio": "Listen to a conversation in an office.",
+                "dialogue_audio": "Leo: Did you upload the final presentation? Rachel: Not yet. I still need the updated graphs from Finance. Leo: They sent them this morning. Check your inbox. Rachel: Oh, great. I’ll upload it right after lunch.",
+                "question_text": "What does Rachel need before uploading the presentation?",
+                "options": ["Approval", "Updated graphs", "New slides", "A meeting"],
+                "answer": "Updated graphs"
+            },
+            {
+                "id": 3027,
+                "skill": "listening",
+                "preview_text": "You will hear a customer asking about a product.",
+                "context_audio": "Listen to a conversation in an electronics shop.",
+                "dialogue_audio": "Customer: Does this phone come with a warranty? Staff: Yes, it has a one-year warranty. Customer: Great, I’ll take it then.",
+                "question_text": "How long is the warranty?",
+                "options": ["Six months", "One year", "Two years", "No warranty"],
+                "answer": "One year"
+            },
+            {
+                "id": 3028,
+                "skill": "listening",
+                "preview_text": "You will hear two friends talking about a class project.",
+                "context_audio": "Listen to their conversation.",
+                "dialogue_audio": "Farah: Have you started the science project? Aarav: A little bit, but I'm still collecting data. Farah: I finished my research but haven’t written anything yet. Aarav: Looks like we both need more time.",
+                "question_text": "What have they both NOT done yet?",
+                "options": ["Research", "Data collection", "Writing", "Presentation slides"],
+                "answer": "Writing"
+            },
+            {
+                "id": 3029,
+                "skill": "listening",
+                "preview_text": "You will hear a manager giving instructions to staff.",
+                "context_audio": "Listen carefully.",
+                "dialogue_audio": "Manager: Before the inspection team arrives tomorrow, please make sure all workstations are clean. Also, check that all safety equipment is in place. If you need help, ask the supervisors immediately.",
+                "question_text": "What must be done before the inspection?",
+                "options": ["Prepare reports", "Clean the workstations", "Call the supervisors", "Fix the machines"],
+                "answer": "Clean the workstations"
+            },
+            {
+                "id": 3030,
+                "skill": "listening",
+                "preview_text": "You will hear a woman asking about bus timings.",
+                "context_audio": "Listen to a short conversation.",
+                "dialogue_audio": "Woman: When is the next bus to the city? Driver: At 4 pm. After that, the next one is at 5:30. Woman: Thanks, I’ll take the 4 pm bus.",
+                "question_text": "When is the next bus?",
+                "options": ["3 pm", "4 pm", "5 pm", "5:30 pm"],
+                "answer": "4 pm"
+            },
+            // --- BATCH 4 ---
+            {
+                "id": 3031,
+                "skill": "listening",
+                "preview_text": "You will hear a man asking about the price of a jacket.",
+                "context_audio": "Listen to a short conversation in a clothing store.",
+                "dialogue_audio": "Man: How much is this jacket? Staff: It’s 120 ringgit, but we have a 20 percent discount today. Man: Oh, that’s good. I’ll buy it then.",
+                "question_text": "What is the price after discount?",
+                "options": ["80 ringgit", "90 ringgit", "96 ringgit", "120 ringgit"],
+                "answer": "96 ringgit"
+            },
+            {
+                "id": 3032,
+                "skill": "listening",
+                "preview_text": "You will hear two students talking about an exam.",
+                "context_audio": "Listen to the conversation.",
+                "dialogue_audio": "Aisha: How was the maths exam? Daniel: Not too bad, but the last question was really difficult. Aisha: I agree. I wasn’t sure how to solve it either.",
+                "question_text": "What did both students think about the last question?",
+                "options": ["It was easy", "It was confusing", "It was too long", "It was interesting"],
+                "answer": "It was confusing"
+            },
+            {
+                "id": 3033,
+                "skill": "listening",
+                "preview_text": "You will hear two colleagues talking about a budget report.",
+                "context_audio": "Listen carefully to the office discussion.",
+                "dialogue_audio": "Liam: I reviewed the budget report. The marketing cost is higher than expected. Jenna: By how much? Liam: Almost 15 percent more than last quarter. Jenna: Then we need to explain that in the meeting.",
+                "question_text": "What is higher than expected?",
+                "options": ["Sales revenue", "Production cost", "Marketing cost", "Travel expenses"],
+                "answer": "Marketing cost"
+            },
+            {
+                "id": 3034,
+                "skill": "listening",
+                "preview_text": "You will hear a woman asking for help with directions.",
+                "context_audio": "Listen to a short conversation.",
+                "dialogue_audio": "Woman: Is this the way to the museum? Man: No, you need to turn right at the next junction. Woman: Thank you!",
+                "question_text": "Which way should the woman go?",
+                "options": ["Straight", "Left", "Right", "Backwards"],
+                "answer": "Right"
+            },
+            {
+                "id": 3035,
+                "skill": "listening",
+                "preview_text": "You will hear two friends talking about a phone problem.",
+                "context_audio": "Listen to the situation.",
+                "dialogue_audio": "Ryan: My phone keeps turning off by itself. Elena: Did you update the software? Ryan: Not yet. Elena: Try updating it first. If it still happens, you may need to replace the battery.",
+                "question_text": "What does Elena suggest Ryan should try first?",
+                "options": ["Replace the battery", "Buy a new phone", "Update the software", "Check the charger"],
+                "answer": "Update the software"
+            },
+            {
+                "id": 3036,
+                "skill": "listening",
+                "preview_text": "You will hear coworkers discussing a team meeting.",
+                "context_audio": "Listen to their conversation.",
+                "dialogue_audio": "Ethan: The team meeting is at 2 pm, right? Chloe: Not anymore. It’s been moved to 4 pm because the manager is stuck in traffic. Ethan: Okay, that gives me time to finish the report.",
+                "question_text": "What time is the meeting now?",
+                "options": ["1 pm", "2 pm", "3 pm", "4 pm"],
+                "answer": "4 pm"
+            },
+            {
+                "id": 3037,
+                "skill": "listening",
+                "preview_text": "You will hear a man asking for the Wi-Fi password.",
+                "context_audio": "Listen to a hotel reception conversation.",
+                "dialogue_audio": "Guest: Hi, can I have the Wi-Fi password? Receptionist: Sure, it's written on your room card—'SkyHotel2024'. Guest: Oh, I didn’t see that. Thanks!",
+                "question_text": "Where is the Wi-Fi password written?",
+                "options": ["On the receipt", "On the hotel website", "On the room card", "On the door"],
+                "answer": "On the room card"
+            },
+            {
+                "id": 3038,
+                "skill": "listening",
+                "preview_text": "You will hear two colleagues talking about a printer issue.",
+                "context_audio": "Listen to the workplace conversation.",
+                "dialogue_audio": "Tina: The printer isn’t working again. Omar: Did you try restarting it? Tina: Yes, but it still shows an error message. Omar: Then we should call IT.",
+                "question_text": "What does Omar suggest?",
+                "options": ["Replace the printer", "Call the IT department", "Restart the computer", "Use another printer"],
+                "answer": "Call the IT department"
+            },
+            {
+                "id": 3039,
+                "skill": "listening",
+                "preview_text": "You will hear a manager giving new instructions.",
+                "context_audio": "Listen carefully.",
+                "dialogue_audio": "Manager: Starting next week, we will use the new project tracking software. Everyone must complete the training video by Friday. If you need help, ask the team leader.",
+                "question_text": "What must employees do by Friday?",
+                "options": ["Finish the training video", "Install the software", "Meet their team leader", "Finish their reports"],
+                "answer": "Finish the training video"
+            },
+            {
+                "id": 3040,
+                "skill": "listening",
+                "preview_text": "You will hear a customer asking about store hours.",
+                "context_audio": "Listen to a short conversation.",
+                "dialogue_audio": "Customer: What time do you open tomorrow? Staff: At 9 am. Customer: Thanks!",
+                "question_text": "What time does the store open tomorrow?",
+                "options": ["8 am", "9 am", "10 am", "11 am"],
+                "answer": "9 am"
+            },
+            // --- BATCH 5 ---
+            {
+                "id": 3041,
+                "skill": "listening",
+                "preview_text": "You will hear a man asking about movie tickets.",
+                "context_audio": "Listen to a short conversation at a cinema counter.",
+                "dialogue_audio": "Man: Are there any seats left for the 7 pm movie? Staff: Yes, but only in the front row. Man: Hmm… okay, I'll take one. Staff: Sure, that will be 18 ringgit.",
+                "question_text": "Where are the available seats?",
+                "options": ["Middle row", "Front row", "Back row", "VIP seats"],
+                "answer": "Front row"
+            },
+            {
+                "id": 3042,
+                "skill": "listening",
+                "preview_text": "You will hear two friends talking about a class assignment.",
+                "context_audio": "Listen to their conversation.",
+                "dialogue_audio": "Megan: Did you finish the history assignment? Leo: Not yet, I still need to find one more article. Megan: The library website has good sources. Leo: Great, I’ll check it today.",
+                "question_text": "Where does Megan suggest Leo find information?",
+                "options": ["In the newspaper", "In the library website", "In a textbook", "From classmates"],
+                "answer": "In the library website"
+            },
+            {
+                "id": 3043,
+                "skill": "listening",
+                "preview_text": "You will hear two colleagues discussing a software update.",
+                "context_audio": "Listen carefully to the workplace conversation.",
+                "dialogue_audio": "Raj: The new update fixed most issues, but the loading time is still slow. Clara: I noticed that too. Raj: IT said another patch is coming next week. Clara: Good, hopefully that solves it.",
+                "question_text": "What problem remains after the update?",
+                "options": ["Login errors", "Slow loading time", "Missing features", "System crashes"],
+                "answer": "Slow loading time"
+            },
+            {
+                "id": 3044,
+                "skill": "listening",
+                "preview_text": "You will hear a woman booking a taxi.",
+                "context_audio": "Listen to a short phone call.",
+                "dialogue_audio": "Woman: I need a taxi to the airport at 6 am tomorrow. Operator: Alright, we will send one to your address. Woman: Thank you.",
+                "question_text": "What time does the woman need the taxi?",
+                "options": ["5 am", "6 am", "7 am", "8 am"],
+                "answer": "6 am"
+            },
+            {
+                "id": 3045,
+                "skill": "listening",
+                "preview_text": "You will hear two friends talking about learning English.",
+                "context_audio": "Listen to their conversation.",
+                "dialogue_audio": "Hani: I think my speaking is improving, but my writing is still weak. Sofia: Try writing a short paragraph every day. Hani: That’s a good idea. I’ll start tonight.",
+                "question_text": "What skill does Hani want to improve?",
+                "options": ["Listening", "Writing", "Reading", "Grammar"],
+                "answer": "Writing"
+            },
+            {
+                "id": 3046,
+                "skill": "listening",
+                "preview_text": "You will hear coworkers discussing schedules.",
+                "context_audio": "Listen to the office conversation.",
+                "dialogue_audio": "Darren: Are you free to join the client meeting at 11? Nadia: No, I have a training session then. Darren: What about 2 pm? Nadia: That works. I’ll be back by lunch.",
+                "question_text": "When can Nadia join the meeting?",
+                "options": ["11 am", "12 pm", "2 pm", "4 pm"],
+                "answer": "2 pm"
+            },
+            {
+                "id": 3047,
+                "skill": "listening",
+                "preview_text": "You will hear a man asking about a flight delay.",
+                "context_audio": "Listen to a conversation at the airport.",
+                "dialogue_audio": "Passenger: Is the flight to Bangkok delayed? Staff: Yes, it will depart at 9:45 instead of 9. Passenger: Okay, thank you.",
+                "question_text": "What time will the flight depart?",
+                "options": ["9:00", "9:30", "9:45", "10:00"],
+                "answer": "9:45"
+            },
+            {
+                "id": 3048,
+                "skill": "listening",
+                "preview_text": "You will hear two students talking about joining a club.",
+                "context_audio": "Listen to their discussion.",
+                "dialogue_audio": "Rafiq: Are you joining the drama club this semester? Hana: Maybe, but I’m also interested in the photography club. Rafiq: Photography sounds fun. Hana: Yes, I might choose that one.",
+                "question_text": "Which club is Hana more likely to join?",
+                "options": ["Drama club", "Photography club", "Music club", "Sports club"],
+                "answer": "Photography club"
+            },
+            {
+                "id": 3049,
+                "skill": "listening",
+                "preview_text": "You will hear colleagues discussing an urgent email.",
+                "context_audio": "Listen carefully.",
+                "dialogue_audio": "Marina: Did you see the email from the director? Alan: Not yet. Is it important? Marina: Yes, he wants the financial summary by this evening. Alan: Then I’d better start now.",
+                "question_text": "What does the director want by this evening?",
+                "options": ["A project update", "A financial summary", "A meeting schedule", "A revised contract"],
+                "answer": "A financial summary"
+            },
+            {
+                "id": 3050,
+                "skill": "listening",
+                "preview_text": "You will hear a woman asking about a lost item.",
+                "context_audio": "Listen to a short conversation.",
+                "dialogue_audio": "Woman: Has anyone found a black wallet? Staff: Yes, someone turned one in this morning. Woman: That must be mine. Thank you!",
+                "question_text": "What item did the woman lose?",
+                "options": ["A phone", "A bag", "A wallet", "A key"],
+                "answer": "A wallet"
+            }
+        ];
+
+        // =================================================================
+        // 3. LOGIC & HELPERS
+        // =================================================================
+        function shuffleArray(array) {
+            const newArray = [...array];
+            for (let i = newArray.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+            }
+            return newArray;
+        }
+
+        // Select 25 random listening questions from the bank of 50
+        const generateTestQuestions = () => {
+            return shuffleArray(QUESTION_BANK).slice(0, 25);
+        };
+
+        const calculateResults = (questions, answers) => {
+            let score = 0;
+            questions.forEach(q => {
+                if (answers[q.id] === q.answer) score++;
+            });
+
+            const percentage = (score / questions.length) * 100;
+
+            // CEFR Logic
+            let cefrLevel = 'A1';
+            if (percentage >= 91) cefrLevel = 'C2';
+            else if (percentage >= 81) cefrLevel = 'C1';
+            else if (percentage >= 61) cefrLevel = 'B2';
+            else if (percentage >= 41) cefrLevel = 'B1';
+            else if (percentage >= 21) cefrLevel = 'A2';
+
+            // Course Recommendation
+            let recommendedCourse = 'Foundation English';
+            switch (cefrLevel) {
+                case 'A1': recommendedCourse = 'General English Program (Beginner)'; break;
+                case 'A2': recommendedCourse = 'General English Program (Elementary)'; break;
+                case 'B1': recommendedCourse = 'Academic English Program (Pre-Intermediate)'; break;
+                case 'B2': recommendedCourse = 'IELTS Express / Academic English'; break;
+                case 'C1': recommendedCourse = 'Advanced Speaking & Writing'; break;
+                case 'C2': recommendedCourse = 'Proficiency Masterclass'; break;
+            }
+
+            return {
+                score,
+                total: questions.length,
+                percentage: Math.round(percentage),
+                cefrLevel,
+                recommendedCourse
+            };
+        };
+
+        // =================================================================
+        // 4. COMPONENTS
+        // =================================================================
+        
+        const Timer = ({ timeRemaining, setTimeRemaining, onTimeUp }) => {
+            useEffect(() => {
+                if (timeRemaining <= 0) {
+                    onTimeUp();
+                    return;
+                }
+                const interval = setInterval(() => setTimeRemaining(t => t - 1), 1000);
+                return () => clearInterval(interval);
+            }, [timeRemaining, onTimeUp]);
+
+            const mins = Math.floor(timeRemaining / 60);
+            const secs = timeRemaining % 60;
+            const isUrgent = timeRemaining < 60;
+
+            return (
+                <div className={`flex items-center font-mono text-lg font-bold px-4 py-1 rounded-lg border ${
+                    isUrgent ? 'text-red-600 bg-red-50 border-red-200 animate-pulse' : 'text-slate-700 bg-white border-slate-200'
+                }`}>
+                    <ClockIcon className="h-5 w-5 mr-2" />
+                    {mins}:{secs.toString().padStart(2, '0')}
+                </div>
+            );
+        };
+
+        const AudioPlayer = ({ context, dialogue }) => {
+            // Status: idle, instruction, reading, play1, warning, play2, finished
+            const [status, setStatus] = useState('idle');
+            const [countdown, setCountdown] = useState(0);
+            
+            // Main playback sequence logic
+            const playSequence = useCallback(async () => {
+                if (!window.speechSynthesis) {
+                    alert("Text-to-Speech not supported.");
+                    return;
+                }
+                window.speechSynthesis.cancel(); // clear previous
+
+                // Helper to speak text and wait for end
+                const speak = (text, rate = 0.9) => {
+                    return new Promise((resolve) => {
+                        const u = new SpeechSynthesisUtterance(text);
+                        u.lang = 'en-US';
+                        u.rate = rate;
+                        // Try to get a better voice
+                        const voices = window.speechSynthesis.getVoices();
+                        const voice = voices.find(v => v.name.includes('Google US English')) || voices.find(v => v.lang === 'en-US');
+                        if(voice) u.voice = voice;
+                        
+                        u.onend = () => resolve();
+                        u.onerror = () => resolve(); // safety
+                        window.speechSynthesis.speak(u);
+                    });
+                };
+
+                const wait = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
+                try {
+                    // 1. Instruction
+                    setStatus('instruction');
+                    await speak("Read the question. You have five seconds.");
+
+                    // 2. Reading Time (5s)
+                    setStatus('reading');
+                    // We handle visual countdown in a useEffect, but we need to block logic here
+                    let timeLeft = 5;
+                    setCountdown(5);
+                    const timer = setInterval(() => {
+                        timeLeft -= 1;
+                        setCountdown(timeLeft);
+                    }, 1000);
+                    await wait(5000);
+                    clearInterval(timer);
+
+                    // 3. First Play
+                    setStatus('play1');
+                    await speak(context);
+                    await wait(500);
+                    await speak(dialogue);
+
+                    // 4. Intermission Instruction
+                    setStatus('warning');
+                    await wait(500);
+                    await speak("You are going to hear the voice again. Please listen carefully.");
+                    await wait(500);
+
+                    // 5. Second Play
+                    setStatus('play2');
+                    await speak(context);
+                    await wait(500);
+                    await speak(dialogue);
+
+                    // 6. Finish
+                    setStatus('finished');
+
+                } catch (e) {
+                    console.error("Playback interrupted", e);
+                }
+            }, [context, dialogue]);
+
+            // Auto-start when mounted
+            useEffect(() => {
+                let mounted = true;
+                // Small delay to ensure UI is ready
+                const t = setTimeout(() => {
+                    if (mounted) playSequence();
+                }, 1000);
+
+                return () => {
+                    mounted = false;
+                    clearTimeout(t);
+                    window.speechSynthesis.cancel();
+                };
+            }, [playSequence]);
+
+            // Render helpers
+            const getButtonColor = () => {
+                if (status === 'finished') return 'bg-slate-300 text-slate-500 border-slate-300';
+                if (status === 'reading') return 'bg-yellow-100 text-yellow-800 border-yellow-200 animate-pulse';
+                return 'bg-blue-100 text-blue-800 border-blue-200 animate-pulse';
+            };
+
+            const getLabel = () => {
+                switch(status) {
+                    case 'idle': return 'Starting...';
+                    case 'instruction': return 'Listen to Instructions...';
+                    case 'reading': return `Reading Time: ${countdown}s`;
+                    case 'play1': return 'Playing Audio (1/2)';
+                    case 'warning': return 'Get Ready...';
+                    case 'play2': return 'Playing Audio (2/2)';
+                    case 'finished': return 'Audio Complete';
+                    default: return '...';
+                }
+            };
+
+            return (
+                <div className={`flex items-center space-x-4 my-6 p-4 rounded-lg border-2 transition-all ${getButtonColor()}`}>
+                    <div className="flex items-center font-bold w-full justify-center">
+                        {status === 'finished' ? (
+                           <LockClosedIcon className="h-6 w-6 mr-2" />
+                        ) : status === 'reading' ? (
+                           <ClockIcon className="h-6 w-6 mr-2" />
+                        ) : (
+                           <SpeakerIcon className="h-6 w-6 mr-2" />
+                        )}
+                        <span className="text-lg">{getLabel()}</span>
+                    </div>
+                </div>
+            );
+        };
+
+        const App = () => {
+            const [stage, setStage] = useState('START'); // START, TEST, RESULTS
+            const [questions, setQuestions] = useState([]);
+            const [currentIndex, setCurrentIndex] = useState(0);
+            const [answers, setAnswers] = useState({});
+            const [timeRemaining, setTimeRemaining] = useState(900); // 15 mins
+            const [result, setResult] = useState(null);
+
+            const startTest = () => {
+                const q = generateTestQuestions();
+                setQuestions(q);
+                setStage('TEST');
+                setTimeRemaining(900);
+                setCurrentIndex(0);
+                setAnswers({});
+                // Save state to local storage
+                localStorage.setItem('linguist_state', 'TEST');
+            };
+
+            const handleAnswer = (option) => {
+                setAnswers(prev => ({ ...prev, [questions[currentIndex].id]: option }));
+            };
+
+            const nextQuestion = () => {
+                if (currentIndex < questions.length - 1) {
+                    setCurrentIndex(prev => prev + 1);
+                } else {
+                    finishTest();
+                }
+            };
+
+            const finishTest = () => {
+                const r = calculateResults(questions, answers);
+                setResult(r);
+                setStage('RESULTS');
+                
+                // Save result to history
+                const history = JSON.parse(localStorage.getItem('linguist_history') || '[]');
+                history.push({ date: new Date().toISOString(), ...r });
+                localStorage.setItem('linguist_history', JSON.stringify(history));
+            };
+
+            const downloadReport = () => {
+                const text = `
+LinguistAI Placement Test Report
+--------------------------------
+Date: ${new Date().toLocaleString()}
+Score: ${result.score} / ${result.total} (${result.percentage}%)
+CEFR Level: ${result.cefrLevel}
+Recommended Course: ${result.recommendedCourse}
+--------------------------------
+Thank you for taking the test.
+                `;
+                const blob = new Blob([text], { type: 'text/plain' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'placement_test_result.txt';
+                a.click();
+            };
+
+            // Render Screens
+            if (stage === 'START') {
+                return (
+                    <div className="min-h-screen flex items-center justify-center p-4">
+                        <div className="max-w-2xl w-full bg-white rounded-2xl shadow-xl border border-slate-100 p-8 text-center animate-fade-in">
+                            <div className="flex justify-center mb-6">
+                                <div className="bg-blue-100 p-4 rounded-full">
+                                    <AcademicCapIcon className="h-12 w-12 text-blue-600" />
+                                </div>
+                            </div>
+                            <h1 className="text-3xl font-bold text-slate-900 mb-4">English Placement Test</h1>
+                            <p className="text-slate-600 mb-8 leading-relaxed">
+                                This adaptive test determines your CEFR level (A1-C2) accurately in just 15 minutes.
+                                The test consists of <strong>25 Listening questions</strong> randomly selected from our bank.
+                            </p>
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8 text-left">
+                                <div className="p-4 bg-slate-50 rounded-lg border border-slate-200">
+                                    <h3 className="font-bold text-slate-800">⏱️ 15 Mins</h3>
+                                    <p className="text-sm text-slate-500">Strict timer.</p>
+                                </div>
+                                <div className="p-4 bg-slate-50 rounded-lg border border-slate-200">
+                                    <h3 className="font-bold text-slate-800">🎧 Listening</h3>
+                                    <p className="text-sm text-slate-500">Auto-play 2x only.</p>
+                                </div>
+                                <div className="p-4 bg-slate-50 rounded-lg border border-slate-200">
+                                    <h3 className="font-bold text-slate-800">🔀 Random</h3>
+                                    <p className="text-sm text-slate-500">Unique test every time.</p>
+                                </div>
+                            </div>
+                            <button onClick={startTest} className="w-full md:w-auto px-8 py-4 bg-blue-600 hover:bg-blue-700 text-white text-lg font-bold rounded-xl shadow-lg transition-transform transform hover:scale-105">
+                                Start Assessment
+                            </button>
+                        </div>
+                    </div>
+                );
+            }
+
+            if (stage === 'TEST') {
+                const q = questions[currentIndex];
+                const progress = ((currentIndex + 1) / questions.length) * 100;
+                const hasAnswered = !!answers[q.id];
+
+                return (
+                    <div className="min-h-screen p-4 md:pt-8">
+                        <div className="max-w-3xl mx-auto">
+                            {/* Header */}
+                            <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 mb-6 flex justify-between items-center sticky top-4 z-10">
+                                <div>
+                                    <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Question</span>
+                                    <div className="text-xl font-bold text-slate-800">{currentIndex + 1} <span className="text-slate-400 text-base">/ {questions.length}</span></div>
+                                </div>
+                                <Timer timeRemaining={timeRemaining} setTimeRemaining={setTimeRemaining} onTimeUp={finishTest} />
+                            </div>
+                            
+                            {/* Progress Bar */}
+                            <div className="w-full bg-slate-200 rounded-full h-2 mb-6">
+                                <div className="bg-blue-600 h-2 rounded-full transition-all duration-500" style={{ width: `${progress}%` }}></div>
+                            </div>
+
+                            {/* Question Card */}
+                            <div className="bg-white rounded-xl shadow-lg border border-slate-200 overflow-hidden animate-fade-in">
+                                <div className="bg-indigo-600 px-6 py-2 text-xs font-bold text-white uppercase tracking-widest">Listening Section</div>
+                                <div className="p-6 md:p-8">
+                                    <div className="mb-6 text-slate-500 italic border-l-4 border-indigo-200 pl-4">
+                                        {q.preview_text}
+                                    </div>
+                                    
+                                    <AudioPlayer context={q.context_audio} dialogue={q.dialogue_audio} />
+
+                                    <h2 className="text-xl md:text-2xl font-bold text-slate-900 mt-8 mb-6">{q.question_text}</h2>
+
+                                    <div className="space-y-3">
+                                        {q.options.map((opt, idx) => (
+                                            <button
+                                                key={idx}
+                                                onClick={() => handleAnswer(opt)}
+                                                className={`w-full text-left p-4 rounded-lg border-2 transition-all ${
+                                                    answers[q.id] === opt
+                                                        ? 'border-blue-500 bg-blue-50 text-blue-700 shadow-inner'
+                                                        : 'border-slate-100 hover:border-blue-200 hover:bg-slate-50 text-slate-700'
+                                                }`}
+                                            >
+                                                <div className="flex items-center">
+                                                    <span className={`w-8 h-8 flex items-center justify-center rounded-full border text-sm font-bold mr-4 ${
+                                                        answers[q.id] === opt ? 'bg-blue-500 text-white border-blue-500' : 'bg-white border-slate-300 text-slate-500'
+                                                    }`}>
+                                                        {String.fromCharCode(65 + idx)}
+                                                    </span>
+                                                    {opt}
+                                                </div>
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+                                <div className="bg-slate-50 px-6 py-4 border-t border-slate-100 flex justify-end">
+                                    <button
+                                        onClick={nextQuestion}
+                                        disabled={!hasAnswered}
+                                        className={`px-8 py-3 rounded-lg font-bold transition-all ${
+                                            hasAnswered 
+                                                ? 'bg-blue-600 text-white hover:bg-blue-700 shadow-lg' 
+                                                : 'bg-slate-300 text-slate-500 cursor-not-allowed'
+                                        }`}
+                                    >
+                                        {currentIndex === questions.length - 1 ? 'Finish Test' : 'Next Question'}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                );
+            }
+
+            if (stage === 'RESULTS' && result) {
+                return (
+                    <div className="min-h-screen p-4 md:pt-12">
+                        <div className="max-w-2xl mx-auto bg-white rounded-2xl shadow-2xl border border-slate-100 overflow-hidden animate-fade-in">
+                            <div className="bg-slate-900 text-white p-10 text-center relative overflow-hidden">
+                                <div className="absolute top-0 left-0 w-full h-full opacity-10 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]"></div>
+                                <h1 className="text-2xl font-light opacity-80 relative z-10">Assessment Complete</h1>
+                                <div className="mt-6 flex justify-center items-baseline space-x-2 relative z-10">
+                                    <span className="text-7xl font-bold text-blue-400">{result.percentage}%</span>
+                                    <span className="text-slate-400 text-xl">Score</span>
+                                </div>
+                                <div className="mt-8 inline-block bg-white/10 backdrop-blur-sm px-8 py-3 rounded-full border border-white/20 relative z-10">
+                                    <span className="text-sm uppercase tracking-widest mr-3 opacity-70">CEFR Level</span>
+                                    <span className="text-3xl font-bold text-yellow-400">{result.cefrLevel}</span>
+                                </div>
+                            </div>
+
+                            <div className="p-8">
+                                <div className="mb-8">
+                                    <h3 className="text-lg font-bold text-slate-800 mb-4 flex items-center">
+                                        <AcademicCapIcon className="h-6 w-6 text-blue-600 mr-2" />
+                                        Recommended Course
+                                    </h3>
+                                    <div className="bg-blue-50 border-l-4 border-blue-500 p-5 rounded-r-lg">
+                                        <p className="text-xl font-bold text-blue-900">{result.recommendedCourse}</p>
+                                        <p className="text-sm text-blue-600 mt-2">
+                                            Based on your {result.cefrLevel} proficiency level.
+                                        </p>
+                                    </div>
+                                </div>
+
+                                {/* Simple CSS Chart */}
+                                <div className="mb-8">
+                                    <h3 className="text-lg font-bold text-slate-800 mb-4">Performance Analysis</h3>
+                                    <div className="space-y-4">
+                                        <div>
+                                            <div className="flex justify-between text-sm font-medium mb-1">
+                                                <span>Listening Comprehension</span>
+                                                <span>{result.score} / {result.total}</span>
+                                            </div>
+                                            <div className="w-full bg-slate-100 rounded-full h-4">
+                                                <div className="bg-indigo-500 h-4 rounded-full" style={{width: `${result.percentage}%`}}></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div className="flex flex-col space-y-3">
+                                    <button 
+                                        onClick={downloadReport}
+                                        className="w-full py-3 bg-slate-800 hover:bg-slate-900 text-white font-bold rounded-xl transition-colors flex justify-center items-center"
+                                    >
+                                        <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                                        Download Result
+                                    </button>
+                                    <button 
+                                        onClick={() => setStage('START')}
+                                        className="w-full py-3 text-slate-500 font-semibold hover:text-slate-800 transition-colors"
+                                    >
+                                        Back to Home
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                );
+            }
+            return null;
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
